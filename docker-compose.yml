@@ -1,0 +1,50 @@
+version: '3.8'
+services:
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "8080:3000"
+    networks:
+      - loja-rede
+
+  pedidos:
+    build: ./pedidos
+    ports:
+      - "8081:3000"
+    networks:
+      - loja-rede
+
+  pagamentos:
+    build: ./pagamentos
+    ports:
+      - "8082:3000"
+    networks:
+      - loja-rede
+
+  estoque:
+    build: ./estoque
+    ports:
+      - "8083:3000"
+    networks:
+      - loja-rede
+
+  # O banco de dados exigido no desafio, com volumes configurados
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: senha_segura_123
+      POSTGRES_DB: lojaveloz
+    ports:
+      - "5432:5432"
+    networks:
+      - loja-rede
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+networks:
+  loja-rede:
+    driver: bridge
+
+volumes:
+  pgdata:
