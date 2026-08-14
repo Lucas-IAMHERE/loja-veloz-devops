@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pedidos-api
+  labels:
+    app: pedidos
+spec:
+  replicas: 2 # Começa com 2 cópias para alta disponibilidade
+  selector:
+    matchLabels:
+      app: pedidos
+  template:
+    metadata:
+      labels:
+        app: pedidos
+    spec:
+      containers:
+      - name: pedidos
+        image: seunome/pedidos:v1 # O pipeline CI/CD vai trocar isso depois
+        ports:
+        - containerPort: 3000
+        
+        # Boas práticas exigidas no desafio (Probes)
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 3000
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 3000
+          initialDelaySeconds: 2
+          periodSeconds: 5
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pedidos-service
+spec:
+  selector:
+    app: pedidos
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 3000
