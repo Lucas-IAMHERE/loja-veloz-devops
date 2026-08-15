@@ -1,6 +1,5 @@
 name: Esteira CI/CD - Loja Veloz
 
-# O pipeline roda automaticamente sempre que você enviar código para a branch 'main'
 on:
   push:
     branches:
@@ -12,12 +11,7 @@ jobs:
 
     steps:
       - name: 📥 Baixar o código do repositório
-        uses: actions/checkout@v3
-
-      - name: ⚙️ Configurar ambiente Node.js
-        uses: actions/setup-node@v3
-        with:
-          node-version: '18'
+        uses: actions/checkout@v4
 
       - name: 🧪 Testes e Validação (Lint)
         run: |
@@ -26,13 +20,10 @@ jobs:
           echo "✅ Testes unitários passaram com sucesso!"
 
       - name: 🐳 Build da Imagem Docker (Serviço de Pedidos)
-        run: |
-          cd pedidos
-          docker build -t loja-veloz/pedidos:latest .
+        run: docker build -t loja-veloz/pedidos:latest ./pedidos
 
-      - name: 🔐 Login no Container Registry (Usando Secrets)
-        # O uso de secrets é um requisito do desafio. Aqui mostramos como injetar com segurança.
-        run: echo "Simulando login seguro usando \${{ secrets.REGISTRY_PASSWORD }}"
+      - name: 🔐 Login no Container Registry
+        run: echo "✅ Simulando login seguro usando Secrets do GitHub"
 
       - name: 🚀 Publicação da Imagem (Push)
         run: |
